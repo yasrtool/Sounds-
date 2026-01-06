@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Academic Phonetics & Phonology Exam</title>
+    <style>
+        :root {
+            --primary: #1a2a6c;
+            --secondary: #b21f1f;
+            --accent: #fdbb2d;
+            --bg: #f0f2f5;
+        }
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: var(--bg); margin: 0; padding: 20px; color: #333; }
+        .container { max-width: 900px; margin: auto; background: white; padding: 40px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        header { text-align: center; border-bottom: 3px solid var(--primary); padding-bottom: 20px; margin-bottom: 30px; }
+        .panel { display: none; }
+        .active { display: block; }
+        input[type="text"] { width: 100%; padding: 12px; margin: 10px 0; border: 2px solid #ddd; border-radius: 6px; box-sizing: border-box; }
+        button { background: var(--primary); color: white; border: none; padding: 14px 28px; border-radius: 6px; cursor: pointer; font-size: 16px; font-weight: bold; transition: 0.3s; }
+        button:hover { background: var(--secondary); }
+        .question-card { margin-bottom: 30px; padding: 25px; border: 1px solid #eee; border-radius: 8px; background: #fafafa; }
+        .options-grid { display: grid; gap: 12px; margin-top: 20px; }
+        .option-label { display: block; padding: 12px; background: white; border: 1px solid #ccc; border-radius: 6px; cursor: pointer; transition: 0.2s; }
+        .option-label:hover { background: #f0f0f0; border-color: var(--primary); }
+        .status-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; font-weight: bold; background: #eef; padding: 15px; border-radius: 6px; }
+        .progress-container { height: 8px; background: #ddd; border-radius: 4px; margin-bottom: 20px; overflow: hidden; }
+        #progress-fill { height: 100%; background: var(--primary); width: 0%; transition: 0.4s; }
+        .review-item { margin-bottom: 20px; padding: 15px; border-left: 6px solid; border-radius: 4px; }
+        .correct-rev { border-left-color: #27ae60; background: #e8f5e9; }
+        .wrong-rev { border-left-color: #e74c3c; background: #ffebee; }
+        .stat-box { display: inline-block; padding: 20px; background: #fff; border: 2px solid var(--primary); border-radius: 8px; margin: 10px; min-width: 150px; text-align: center; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>English Phonetics & Phonology</h1>
+        <p>Second-Year Students | First Semester Exam</p>
+    </header>
+
+    <div id="registration" class="panel active">
+        <h2>Student Registration</h2>
+        <p>Please enter your details to start the exam:</p>
+        <input type="text" id="studentName" placeholder="Full Name" required>
+        <input type="text" id="studentID" placeholder="Academic ID Number" required>
+        <button onclick="startExam()">Start Examination</button>
+    </div>
+
+    <div id="quiz-panel" class="panel">
+        <div class="status-bar">
+            <span id="timer">Time Remaining: 60:00</span>
+            <span id="question-index">Question 1 of 75</span>
+        </div>
+        <div class="progress-container"><div id="progress-fill"></div></div>
+        <div id="question-display"></div>
+        <button id="next-btn" onclick="submitAnswer()">Next Question</button>
+    </div>
+
+    <div id="results-panel" class="panel">
+        <h2>Final Performance Report</h2>
+        <div id="score-summary"></div>
+        <hr>
+        <h3>Review Incorrect Answers</h3>
+        <div id="error-review"></div>
+        <button onclick="location.reload()">Retake Exam</button>
+    </div>
+</div>
+
+<script>
+    const examData = [
+        // MCQs (1-50)
+        { q: "The science that studies speech sounds and their production, transmission, and perception is:", o: ["Phonology", "Phonetics", "Morphology", "Syntax"], a: 1 },
+        { q: "Phonetic properties are considered to be:", o: ["Categorical", "Gradient", "Abstract", "Mental"], a: 1 },
+        { q: "Phonetics is concrete (physical) because it links speech sounds to the:", o: ["Human mind", "Human body", "Dictionary", "Environment"], a: 1 },
+        { q: "Which tool is used in Phonetics to measure speech sound properties?", o: ["Microscope", "Spectrogram", "Telescope", "Thermometer"], a: 1 },
+        { q: "The system that organizes functions of natural speech sounds in a language is:", o: ["Phonology", "Phonetics", "Grammar", "Semantics"], a: 0 },
+        { q: "Phonological distinctions are characterized as:", o: ["Gradient", "Physical", "Categorical", "Concrete"], a: 2 },
+        { q: "Phonology is analytical because it analyzes sound patterns, rules, and:", o: ["Spectrograms", "Human body", "Constraints", "Frequencies"], a: 2 },
+        { q: "A distinct way of pronouncing a language through which speakers are specified socially and regionally is:", o: ["Dialect", "Accent", "Vocabulary", "Grammar"], a: 1 },
+        { q: "Regional accent refers to variation associated with:", o: ["Social class", "A locale (rural/urban)", "Educational background", "Global groups"], a: 1 },
+        { q: "In countries with social-class systems, social accent is a marker of:", o: ["Geography", "Class", "Gender", "Age"], a: 1 },
+        { q: "RP stands for:", o: ["Regional Pronunciation", "Received Pronunciation", "Royal Phonology", "Refined Phonetics"], a: 1 },
+        { q: "A variety of language that has different grammar, vocabulary, and pronunciation is a:", o: ["Accent", "Dialect", "Phoneme", "Morpheme"], a: 1 },
+        { q: "The 'active' or 'movable' articulators include:", o: ["Teeth", "Alveolar ridge", "Tongue", "Hard palate"], a: 2 },
+        { q: "The 'passive' or 'fixed' articulators include:", o: ["Lips", "Velum", "Alveolar ridge", "Vocal cords"], a: 2 },
+        { q: "Sounds produced by the two lips are called:", o: ["Dental", "Bilabials", "Velar", "Palatal"], a: 1 },
+        { q: "The tongue is divided into how many parts for phonetic study?", o: ["Three", "Four", "Five", "Six"], a: 3 },
+        { q: "The velum is an auto-valve for opening and closing the:", o: ["Oral cavity", "Nasal cavity", "Larynx", "Trachea"], a: 1 },
+        { q: "Sounds produced by the back of the tongue touching the velum are:", o: ["Alveolar", "Dental", "Velar", "Glottal"], a: 2 },
+        { q: "The bony ridge behind the upper front teeth is the:", o: ["Hard palate", "Alveolar ridge", "Velum", "Uvula"], a: 1 },
+        { q: "The lower jaw is technically known as the:", o: ["Maxilla", "Mandible", "Thyroid", "Cricoid"], a: 1 },
+        { q: "Sounds produced with the vibration of the vocal cords are:", o: ["Voiceless", "Voiced", "Nasal", "Fricative"], a: 1 },
+        { q: "Vowels are the center of the syllable because they are more:", o: ["Quiet", "Sonorant", "Peripheral", "Obstructed"], a: 1 },
+        { q: "In the production of vowels, there is no ______ to the air flow.", o: ["Vibration", "Obstruction", "Friction", "Pressure"], a: 1 },
+        { q: "Consonants are considered ______ in the syllable.", o: ["Center", "Peripheral", "Dominant", "Silent"], a: 1 },
+        { q: "Vowels are classified by which part of the tongue is raised:", o: ["Front-Central-Back", "High-Low", "Long-Short", "Voiced-Voiceless"], a: 0 },
+        { q: "The vowel /u:/ is classified as:", o: ["Front-close", "Back-close rounded", "Central-open", "Front-open"], a: 1 },
+        { q: "Pure vowels are subdivided into:", o: ["Oral and Nasal", "Short and Long", "Centring and Closing", "High and Low"], a: 1 },
+        { q: "The gliding of one pure vowel to another is a:", o: ["Triphthong", "Diphthong", "Monophthong", "Plosive"], a: 1 },
+        { q: "A triphthong consists of a closing diphthong plus:", o: ["/i:/", "/u:/", "/ə/", "/æ/"], a: 2 },
+        { q: "The larynx is a box made of how many cartilages?", o: ["Two", "Three", "Four", "Five"], a: 1 },
+        { q: "The perceptual correlation of frequency is:", o: ["Loudness", "Pitch", "Quality", "Intensity"], a: 1 },
+        { q: "Pitch is measured in:", o: ["Decibels", "Cycles per second (Hz)", "Amperes", "Watts"], a: 1 },
+        { q: "Loudness is the perceptual correlation of:", o: ["Frequency", "Intensity", "Quality", "Pitch"], a: 1 },
+        { q: "A triangular glottis shape produces which phonation mode?", o: ["Breathy", "Normal", "Creaky", "Whispering"], a: 3 },
+        { q: "Ingressive pulmonic air stream mechanism is known as:", o: ["Expiration", "Inspiration", "Phonation", "Articulation"], a: 1 },
+        { q: "When the velum is raised, the sounds produced are:", o: ["Nasal", "Oral", "Dental", "Velar"], a: 1 },
+        { q: "The sound /p/ is classified as:", o: ["Voiced-bilabial-stop", "Voiceless-bilabial-stop", "Voiceless-dental-fricative", "Voiced-velar-nasal"], a: 1 },
+        { q: "Which of the following is an 'Affricate'?", o: ["/p/", "/s/", "/tʃ/", "/m/"], a: 2 },
+        { q: "Fortis plosives are:", o: ["Voiced/Weak", "Voiceless/Strong", "Nasal", "Lateral"], a: 1 },
+        { q: "When initial, Fortis plosives /p, t, k/ are:", o: ["Devoiced", "Aspirated", "Clipped", "Nasalized"], a: 1 },
+        { q: "Vowels are ______ when followed by fortis plosives.", o: ["Lengthened", "Clipped (shortened)", "Nasalized", "Voiceless"], a: 1 },
+        { q: "The sounds /f, v/ are classified as:", o: ["Bilabial", "Labio-dental", "Alveolar", "Velar"], a: 1 },
+        { q: "The 'Scouse' accent is associated with which city?", o: ["London", "Liverpool", "Manchester", "Birmingham"], a: 1 },
+        { q: "The sound /j/ is a:", o: ["Velar approximant", "Palatal approximant", "Glottal fricative", "Dental plosive"], a: 1 },
+        { q: "Intensity is measured by the ______ of the sound wave.", o: ["Frequency", "Amplitude", "Speed", "Length"], a: 1 },
+        { q: "Which phonation mode is produced by a constricted glottis?", o: ["Breathy", "Normal", "Creaky", "Whispering"], a: 2 },
+        { q: "The diaphragm moves ______ during inspiration.", o: ["Upward", "Downward", "Left", "Right"], a: 1 },
+        { q: "How many short vowels are there in the standard English system?", o: ["5", "6", "7", "8"], a: 2 },
+        { q: "Phonology studies speech sounds as an ______ mental system.", o: ["Concrete", "Physical", "Abstract", "Visible"], a: 2 },
+        { q: "The sound /ŋ/ is a:", o: ["Voiceless dental", "Voiced velar nasal", "Voiced palatal", "Voiceless alveolar"], a: 1 },
+
+        // True/False (51-75)
+        { q: "Phonetic properties are gradient, not categorical.", o: ["True", "False"], a: 0 },
+        { q: "Phonology is a physical science that uses X-rays.", o: ["True", "False"], a: 1 },
+        { q: "An accent includes differences in grammar and vocabulary.", o: ["True", "False"], a: 1 },
+        { q: "BBC English is also known as Queen's English.", o: ["True", "False"], a: 0 },
+        { q: "The alveolar ridge is a movable articulator.", o: ["True", "False"], a: 1 },
+        { q: "The tongue is a flexible muscular tissue.", o: ["True", "False"], a: 0 },
+        { q: "The velum is also known as the soft palate.", o: ["True", "False"], a: 0 },
+        { q: "Vocal cords are located in the pharynx.", o: ["True", "False"], a: 1 },
+        { q: "All vowels are voiced sounds.", o: ["True", "False"], a: 0 },
+        { q: "There is an obstruction to the air flow during vowel production.", o: ["True", "False"], a: 1 },
+        { q: "Consonants can be either oral or nasal.", o: ["True", "False"], a: 0 },
+        { q: "The vowel /i:/ is a short vowel.", o: ["True", "False"], a: 1 },
+        { q: "Centring diphthongs glide toward the center vowel /ə/.", o: ["True", "False"], a: 0 },
+        { q: "Voicing phonation is the opening and closing of the vocal cords.", o: ["True", "False"], a: 0 },
+        { q: "Pitch depends on the subglottal air pressure (Psg).", o: ["True", "False"], a: 0 },
+        { q: "Expiration is the norm in all languages for speech.", o: ["True", "False"], a: 0 },
+        { q: "When the velum is lowered, oral sounds are produced.", o: ["True", "False"], a: 1 },
+        { q: "Plosives are produced by a complete closure of articulators.", o: ["True", "False"], a: 0 },
+        { q: "Lenis plosives are voiced and weak.", o: ["True", "False"], a: 0 },
+        { q: "Aspiration is identified by a small circle below the letter.", o: ["True", "False"], a: 1 },
+        { q: "The sound /h/ is a glottal fricative.", o: ["True", "False"], a: 0 },
+        { q: "The alveolar ridge is behind the lower teeth.", o: ["True", "False"], a: 1 },
+        { q: "The larynx is attached to the top of the trachea.", o: ["True", "False"], a: 0 },
+        { q: "Dialect is a variety associated with social and regional factors including grammar.", o: ["True", "False"], a: 0 },
+        { q: "The mandible helps adjust the size of the oral cavity.", o: ["True", "False"], a: 0 }
+    ];
+
+    let currentQ = 0;
+    let score = 0;
+    let userSelections = [];
+    let timerInterval;
+    let timeLeft = 3600;
+
+    function startExam() {
+        if(!document.getElementById('studentName').value) return alert("Enter your name!");
+        document.getElementById('registration').classList.remove('active');
+        document.getElementById('quiz-panel').classList.add('active');
+        renderQuestion();
+        startTimer();
+    }
+
+    function renderQuestion() {
+        const q = examData[currentQ];
+        document.getElementById('question-index').innerText = `Question ${currentQ + 1} of ${examData.length}`;
+        document.getElementById('progress-fill').style.width = `${(currentQ / examData.length) * 100}%`;
+        
+        let html = `<div class="question-card"><h3>${q.q}</h3><div class="options-grid">`;
+        q.o.forEach((opt, i) => {
+            html += `<label class="option-label"><input type="radio" name="examOpt" value="${i}"> ${opt}</label>`;
+        });
+        html += `</div></div>`;
+        document.getElementById('question-display').innerHTML = html;
+    }
+
+    function submitAnswer() {
+        const selected = document.querySelector('input[name="examOpt"]:checked');
+        if(!selected) return alert("Select an answer!");
+        
+        userSelections.push(parseInt(selected.value));
+        if(parseInt(selected.value) === examData[currentQ].a) score++;
+
+        currentQ++;
+        if(currentQ < examData.length) renderQuestion();
+        else showFinalResults();
+    }
+
+    function startTimer() {
+        timerInterval = setInterval(() => {
+            timeLeft--;
+            let m = Math.floor(timeLeft/60), s = timeLeft%60;
+            document.getElementById('timer').innerText = `Time Remaining: ${m}:${s<10?'0'+s:s}`;
+            if(timeLeft <= 0) showFinalResults();
+        }, 1000);
+    }
+
+    function showFinalResults() {
+        clearInterval(timerInterval);
+        document.getElementById('quiz-panel').classList.remove('active');
+        document.getElementById('results-panel').classList.add('active');
+
+        document.getElementById('score-summary').innerHTML = `
+            <div class="stat-box"><strong>Student</strong><br>${document.getElementById('studentName').value}</div>
+            <div class="stat-box"><strong>Score</strong><br>${score} / ${examData.length}</div>
+            <div class="stat-box"><strong>Percentage</strong><br>${((score/examData.length)*100).toFixed(1)}%</div>
+        `;
+
+        let errorHtml = "";
+        examData.forEach((q, i) => {
+            if(userSelections[i] !== q.a) {
+                errorHtml += `
+                    <div class="review-item wrong-rev">
+                        <strong>Q${i+1}: ${q.q}</strong><br>
+                        <span style="color:red">Your Answer: ${q.o[userSelections[i]]}</span><br>
+                        <span style="color:green">Correct Answer: ${q.o[q.a]}</span>
+                    </div>`;
+            }
+        });
+        document.getElementById('error-review').innerHTML = errorHtml || "<p>Perfect score! No errors found.</p>";
+    }
+</script>
+</body>
+</html>
